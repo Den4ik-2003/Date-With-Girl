@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💌 Маєш хвилинку?</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rose: #e8405a;
+    --blush: #f7c5cd;
+    --cream: #fff8f0;
+    --dark: #2a1a1f;
+    --gold: #c9973f;
+    --soft: #f9e8ed;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Lato', sans-serif;
+    background: var(--cream);
+    color: var(--dark);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== FLOATING HEARTS ===== */
+  .hearts-bg {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+  }
+  .heart-float {
+    position: absolute;
+    font-size: 1.2rem;
+    opacity: 0.15;
+    animation: floatUp linear infinite;
+  }
+  @keyframes floatUp {
+    0%   { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+    10%  { opacity: 0.15; }
+    90%  { opacity: 0.15; }
+    100% { transform: translateY(-10vh) rotate(30deg); opacity: 0; }
+  }
+
+  /* ===== PAGES ===== */
+  .page {
+    display: none;
+    min-height: 100vh;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    position: relative;
+    z-index: 1;
+  }
+  .page.active { display: flex; }
+
+  /* ===== PAGE 1 — QUESTION ===== */
+  #page1 {
+    background: radial-gradient(ellipse at 60% 30%, #fde8ee 0%, var(--cream) 65%);
+  }
+  .petal-decor {
+    position: absolute;
+    font-size: 3rem;
+    opacity: 0.18;
+    pointer-events: none;
+  }
+  .main-card {
+    background: white;
+    border: 1px solid #f0d0d8;
+    border-radius: 24px;
+    padding: 3.5rem 3rem;
+    max-width: 480px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(232,64,90,0.12), 0 4px 20px rgba(0,0,0,0.06);
+    position: relative;
+    animation: cardIn 0.8s cubic-bezier(.22,1,.36,1) both;
+  }
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(40px) scale(0.96); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .emoji-big { font-size: 3.5rem; margin-bottom: 1rem; display: block; animation: pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.1)} }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.9rem;
+    line-height: 1.3;
+    color: var(--dark);
+    margin-bottom: 0.5rem;
+  }
+  .subtitle {
+    color: #a07080;
+    font-size: 0.95rem;
+    margin-bottom: 2.5rem;
+    font-style: italic;
+  }
+
+  .btn-yes {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--rose), #c0334d);
+    color: white;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    padding: 0.85rem 2.5rem;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 6px 25px rgba(232,64,90,0.35);
+    transition: transform 0.2s, box-shadow 0.2s;
+    margin-right: 1rem;
+    margin-bottom: 0.5rem;
+  }
+  .btn-yes:hover {
+    transform: translateY(-2px) scale(1.04);
+    box-shadow: 0 10px 35px rgba(232,64,90,0.45);
+  }
+
+  .btn-no {
+    display: inline-block;
+    background: white;
+    color: #c08090;
+    font-family: 'Lato', sans-serif;
+    font-size: 1rem;
+    padding: 0.75rem 1.8rem;
+    border: 1.5px solid #f0c0cc;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    position: relative;
+    margin-bottom: 0.5rem;
+  }
+
+  /* ===== PAGE 2 — CHOICE ===== */
+  #page2 {
+    background: radial-gradient(ellipse at 40% 70%, #fff0f5 0%, var(--cream) 65%);
+  }
+  .choice-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.7rem;
+    text-align: center;
+    margin-bottom: 0.4rem;
+    color: var(--dark);
+  }
+  .choice-sub {
+    text-align: center;
+    color: #a07080;
+    font-size: 0.9rem;
+    margin-bottom: 2rem;
+    font-style: italic;
+  }
+  .choices-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    max-width: 440px;
+    width: 100%;
+  }
+  .choice-card {
+    background: white;
+    border: 1.5px solid #f0d0d8;
+    border-radius: 20px;
+    padding: 1.8rem 1rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(.22,1,.36,1);
+    box-shadow: 0 4px 16px rgba(232,64,90,0.07);
+  }
+  .choice-card:hover {
+    border-color: var(--rose);
+    transform: translateY(-5px) scale(1.03);
+    box-shadow: 0 12px 30px rgba(232,64,90,0.18);
+    background: var(--soft);
+  }
+  .choice-card.selected {
+    border-color: var(--rose);
+    background: linear-gradient(135deg, #fff0f3, #fde8ee);
+    box-shadow: 0 8px 28px rgba(232,64,90,0.22);
+  }
+  .choice-icon { font-size: 2.4rem; margin-bottom: 0.6rem; display: block; }
+  .choice-label { font-family: 'Playfair Display', serif; font-size: 1rem; color: var(--dark); }
+
+  .btn-next {
+    margin-top: 2rem;
+    background: linear-gradient(135deg, var(--rose), #c0334d);
+    color: white;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    padding: 0.85rem 2.8rem;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 6px 25px rgba(232,64,90,0.3);
+    transition: all 0.2s;
+    opacity: 0.4;
+    pointer-events: none;
+  }
+  .btn-next.ready { opacity: 1; pointer-events: all; }
+  .btn-next.ready:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(232,64,90,0.4); }
+
+  /* ===== PAGE 3 — CALENDAR ===== */
+  #page3 {
+    background: radial-gradient(ellipse at 70% 20%, #fff0f5 0%, var(--cream) 65%);
+  }
+  .cal-card {
+    background: white;
+    border: 1px solid #f0d0d8;
+    border-radius: 24px;
+    padding: 2.5rem 2rem;
+    max-width: 460px;
+    width: 100%;
+    box-shadow: 0 16px 50px rgba(232,64,90,0.1);
+    animation: cardIn 0.7s cubic-bezier(.22,1,.36,1) both;
+  }
+  .cal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    text-align: center;
+    margin-bottom: 1.8rem;
+    color: var(--dark);
+  }
+
+  .cal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+  .cal-nav {
+    background: none;
+    border: 1.5px solid #f0d0d8;
+    border-radius: 50%;
+    width: 36px; height: 36px;
+    font-size: 1rem;
+    cursor: pointer;
+    color: var(--rose);
+    transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .cal-nav:hover { background: var(--soft); }
+  .cal-month { font-family: 'Playfair Display', serif; font-size: 1.1rem; }
+
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    margin-bottom: 1.5rem;
+  }
+  .cal-dow {
+    text-align: center;
+    font-size: 0.7rem;
+    color: #c09090;
+    padding: 4px 0;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .cal-day {
+    text-align: center;
+    padding: 8px 4px;
+    border-radius: 50%;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.18s;
+    aspect-ratio: 1;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .cal-day:hover:not(.empty):not(.past) { background: var(--blush); color: var(--rose); }
+  .cal-day.selected { background: var(--rose); color: white; font-weight: 700; box-shadow: 0 4px 12px rgba(232,64,90,0.35); }
+  .cal-day.today { border: 1.5px solid var(--rose); color: var(--rose); font-weight: 700; }
+  .cal-day.past { color: #ddd; cursor: default; }
+  .cal-day.empty { cursor: default; }
+
+  .time-section { margin-bottom: 1.5rem; }
+  .time-label { font-size: 0.85rem; color: #a07080; margin-bottom: 0.7rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }
+  .time-slots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .time-slot {
+    padding: 0.4rem 0.9rem;
+    border: 1.5px solid #f0d0d8;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.18s;
+    color: var(--dark);
+  }
+  .time-slot:hover { border-color: var(--rose); color: var(--rose); }
+  .time-slot.selected { background: var(--rose); border-color: var(--rose); color: white; }
+
+  /* ===== PAGE 4 — ENVELOPE ANIMATION ===== */
+  #page4 {
+    background: radial-gradient(ellipse at 50% 50%, #fff0f5 0%, #fde8ee 40%, #f7d0d8 100%);
+  }
+
+  .envelope-scene {
+    position: relative;
+    width: 320px;
+    height: 220px;
+    margin-bottom: 2rem;
+  }
+
+  .envelope {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 280px;
+    height: 180px;
+  }
+  .env-body {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 160px;
+    background: white;
+    border: 2px solid #f0c0cc;
+    border-radius: 4px 4px 8px 8px;
+    box-shadow: 0 8px 30px rgba(232,64,90,0.2);
+  }
+  .env-flap {
+    position: absolute;
+    top: -1px;
+    left: -1px;
+    width: calc(100% + 2px);
+    height: 90px;
+    background: white;
+    border: 2px solid #f0c0cc;
+    border-bottom: none;
+    border-radius: 4px 4px 0 0;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: top center;
+    transition: transform 0.6s cubic-bezier(.22,1,.36,1);
+    z-index: 10;
+  }
+  .env-flap.open { transform: rotateX(160deg); }
+  .env-lines {
+    position: absolute;
+    inset: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .env-line {
+    position: absolute;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #f0c0cc, transparent);
+    border-radius: 2px;
+  }
+
+  .invitation-card {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 220px;
+    background: linear-gradient(135deg, #fff8f0, white);
+    border: 1.5px solid #f0d0d8;
+    border-radius: 8px;
+    padding: 1.2rem;
+    text-align: center;
+    box-shadow: 0 4px 20px rgba(232,64,90,0.15);
+    z-index: 5;
+    opacity: 0;
+    transition: all 0.8s cubic-bezier(.22,1,.36,1);
+    font-size: 0.75rem;
+    color: var(--dark);
+  }
+  .invitation-card.fly-out {
+    opacity: 1;
+    bottom: 140px;
+    box-shadow: 0 20px 50px rgba(232,64,90,0.25);
+  }
+  .inv-header { font-family: 'Playfair Display', serif; font-size: 0.95rem; color: var(--rose); margin-bottom: 0.5rem; font-style: italic; }
+  .inv-data { line-height: 1.8; }
+  .inv-data strong { color: var(--rose); }
+
+  .confetti-burst {
+    position: fixed; inset: 0; pointer-events: none; z-index: 100;
+  }
+  .confetti-p {
+    position: absolute;
+    width: 8px; height: 8px;
+    border-radius: 2px;
+    opacity: 0;
+    animation: confettiFall 1.4s ease-out forwards;
+  }
+  @keyframes confettiFall {
+    0% { opacity: 1; transform: translateY(0) rotate(0deg); }
+    100% { opacity: 0; transform: translateY(200px) rotate(720deg); }
+  }
+
+  .final-msg {
+    text-align: center;
+    opacity: 0;
+    transition: opacity 0.8s 1.8s;
+  }
+  .final-msg.show { opacity: 1; }
+  .final-msg h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    color: var(--dark);
+    margin-bottom: 0.5rem;
+  }
+  .final-msg p { color: #a07080; font-size: 0.95rem; font-style: italic; }
+
+  .tg-note {
+    margin-top: 1.5rem;
+    font-size: 0.8rem;
+    color: #c09090;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  /* Sparkles */
+  .sparkle {
+    position: absolute;
+    pointer-events: none;
+    animation: sparkleAnim 1.5s ease-out forwards;
+    font-size: 1.2rem;
+    opacity: 0;
+  }
+  @keyframes sparkleAnim {
+    0%   { opacity: 0; transform: scale(0) rotate(0deg); }
+    30%  { opacity: 1; transform: scale(1.2) rotate(180deg); }
+    100% { opacity: 0; transform: scale(0.6) rotate(360deg) translateY(-30px); }
+  }
+
+  @media (max-width: 500px) {
+    .main-card { padding: 2.5rem 1.5rem; }
+    h1 { font-size: 1.5rem; }
+    .choices-grid { grid-template-columns: 1fr 1fr; }
+    .cal-card { padding: 1.8rem 1rem; }
+    .envelope-scene { width: 280px; }
+    .envelope { width: 240px; }
+    .invitation-card { width: 190px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Floating hearts -->
+<div class="hearts-bg" id="heartsBg"></div>
+
+<!-- ========== PAGE 1 ========== -->
+<div class="page active" id="page1">
+  <span class="petal-decor" style="top:8%;left:5%">🌸</span>
+  <span class="petal-decor" style="top:15%;right:8%">🌹</span>
+  <span class="petal-decor" style="bottom:12%;left:10%">🌷</span>
+  <span class="petal-decor" style="bottom:8%;right:6%">🌸</span>
+
+  <div class="main-card">
+    <span class="emoji-big">💌</span>
+    <h1>Підеш зі мною<br><em>на побачення?</em></h1>
+    <p class="subtitle">Я дуже хочу провести час разом з тобою ✨</p>
+
+    <div>
+      <button class="btn-yes" onclick="goToPage2()">💖 Так!</button>
+      <button class="btn-no" id="btnNo" onmouseover="runAway(event, this)" ontouchstart="runAway(event, this)">Ні...</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== PAGE 2 ========== -->
+<div class="page" id="page2">
+  <h2 class="choice-title">Чудово! 🎉</h2>
+  <p class="choice-sub">Куди підемо?</p>
+
+  <div class="choices-grid">
+    <div class="choice-card" onclick="selectChoice(this, 'Суші 🍣')">
+      <span class="choice-icon">🍣</span>
+      <div class="choice-label">Суші</div>
+    </div>
+    <div class="choice-card" onclick="selectChoice(this, 'Кіно 🎬')">
+      <span class="choice-icon">🎬</span>
+      <div class="choice-label">Кіно</div>
+    </div>
+    <div class="choice-card" onclick="selectChoice(this, 'Прогулянка в парку 🌿')">
+      <span class="choice-icon">🌿</span>
+      <div class="choice-label">Парк</div>
+    </div>
+    <div class="choice-card" onclick="selectChoice(this, 'Катання на машині 🚗')">
+      <span class="choice-icon">🚗</span>
+      <div class="choice-label">На машині</div>
+    </div>
+  </div>
+
+  <button class="btn-next" id="btnNext" onclick="goToPage3()">Далі →</button>
+</div>
+
+<!-- ========== PAGE 3 ========== -->
+<div class="page" id="page3">
+  <div class="cal-card">
+    <div class="cal-title">📅 Оберемо день і час</div>
+
+    <div class="cal-header">
+      <button class="cal-nav" onclick="changeMonth(-1)">‹</button>
+      <div class="cal-month" id="calMonthLabel"></div>
+      <button class="cal-nav" onclick="changeMonth(1)">›</button>
+    </div>
+
+    <div class="cal-grid" id="calGrid"></div>
+
+    <div class="time-section">
+      <div class="time-label">⏰ Час</div>
+      <div class="time-slots" id="timeSlots"></div>
+    </div>
+
+    <button class="btn-next" id="btnConfirm" onclick="goToPage4()">Підтвердити 💌</button>
+  </div>
+</div>
+
+<!-- ========== PAGE 4 ========== -->
+<div class="page" id="page4">
+  <div class="envelope-scene" id="envelopeScene">
+    <div class="envelope">
+      <div class="env-body">
+        <div class="env-lines">
+          <div class="env-line" style="width:60%;top:40%"></div>
+          <div class="env-line" style="width:40%;top:55%"></div>
+          <div class="env-line" style="width:50%;top:70%"></div>
+        </div>
+      </div>
+      <div class="env-flap" id="envFlap"></div>
+    </div>
+
+    <div class="invitation-card" id="invCard">
+      <div class="inv-header">✨ Запрошення ✨</div>
+      <div class="inv-data" id="invData"></div>
+    </div>
+  </div>
+
+  <div class="final-msg" id="finalMsg">
+    <h2>Чекаю з нетерпінням! 🥰</h2>
+    <p>Це буде незабутній вечір разом з тобою</p>
+  </div>
+
+  <div class="confetti-burst" id="confettiBurst"></div>
+</div>
+
+<script>
+// ==============================
+//  CONFIG — замінити свої дані
+// ==============================
+const TG_BOT_TOKEN = '8964370040:AAFWtfTgBQEnVJXQdQpeJ1KtEzhZ6MEDE6w';   // ← токен бота
+const TG_CHAT_ID   = '2129690062';      // ← chat id
+
+// ==============================
+//  STATE
+// ==============================
+let selectedPlace = '';
+let selectedDay   = null;
+let selectedTime  = '';
+let currentDate   = new Date();
+
+// ==============================
+//  HEARTS BACKGROUND
+// ==============================
+(function spawnHearts() {
+  const bg = document.getElementById('heartsBg');
+  const emojis = ['❤️','💕','💗','💖','🌸','✨'];
+  for (let i = 0; i < 18; i++) {
+    const el = document.createElement('div');
+    el.className = 'heart-float';
+    el.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    el.style.left = Math.random()*100 + 'vw';
+    el.style.fontSize = (0.8 + Math.random()*1.4) + 'rem';
+    el.style.animationDuration = (8 + Math.random()*12) + 's';
+    el.style.animationDelay    = (-Math.random()*15) + 's';
+    bg.appendChild(el);
+  }
+})();
+
+// ==============================
+//  PAGE NAV
+// ==============================
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ==============================
+//  PAGE 1 — run-away NO button
+// ==============================
+function runAway(e, btn) {
+  e.preventDefault();
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const bw = btn.offsetWidth;
+  const bh = btn.offsetHeight;
+  const margin = 20;
+
+  let nx, ny;
+  const rect = btn.getBoundingClientRect();
+  // try a random position, retry up to 5 times to avoid edge
+  for (let i = 0; i < 5; i++) {
+    nx = margin + Math.random() * (vw - bw - margin*2);
+    ny = margin + Math.random() * (vh - bh - margin*2);
+    const dx = Math.abs(nx - rect.left);
+    const dy = Math.abs(ny - rect.top);
+    if (dx > 60 || dy > 40) break;
+  }
+
+  btn.style.position = 'fixed';
+  btn.style.left = nx + 'px';
+  btn.style.top  = ny + 'px';
+  btn.style.zIndex = 999;
+  btn.style.transition = 'left 0.25s cubic-bezier(.22,1,.36,1), top 0.25s cubic-bezier(.22,1,.36,1)';
+
+  // Add sparkle at old pos
+  addSparkle(rect.left + bw/2, rect.top + bh/2);
+}
+
+function addSparkle(x, y) {
+  const s = document.createElement('div');
+  s.className = 'sparkle';
+  s.textContent = '✨';
+  s.style.left = x + 'px';
+  s.style.top  = y + 'px';
+  s.style.position = 'fixed';
+  document.body.appendChild(s);
+  setTimeout(() => s.remove(), 1600);
+}
+
+function goToPage2() {
+  // reset no button
+  const btn = document.getElementById('btnNo');
+  btn.style.position = '';
+  btn.style.left = '';
+  btn.style.top  = '';
+  showPage('page2');
+}
+
+// ==============================
+//  PAGE 2 — place choice
+// ==============================
+function selectChoice(el, place) {
+  document.querySelectorAll('.choice-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedPlace = place;
+  document.getElementById('btnNext').classList.add('ready');
+}
+
+function goToPage3() {
+  if (!selectedPlace) return;
+  renderCalendar();
+  renderTimeSlots();
+  showPage('page3');
+}
+
+// ==============================
+//  PAGE 3 — CALENDAR
+// ==============================
+const MONTHS_UK = ['Січень','Лютий','Березень','Квітень','Травень','Червень',
+                   'Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];
+const DAYS_UK = ['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
+
+function changeMonth(dir) {
+  currentDate = new Date(currentDate.getFullYear(), currentDate.getMonth() + dir, 1);
+  renderCalendar();
+}
+
+function renderCalendar() {
+  const now  = new Date();
+  const year = currentDate.getFullYear();
+  const mon  = currentDate.getMonth();
+
+  document.getElementById('calMonthLabel').textContent = MONTHS_UK[mon] + ' ' + year;
+
+  const grid = document.getElementById('calGrid');
+  grid.innerHTML = '';
+
+  DAYS_UK.forEach(d => {
+    const el = document.createElement('div');
+    el.className = 'cal-dow';
+    el.textContent = d;
+    grid.appendChild(el);
+  });
+
+  const firstDay = new Date(year, mon, 1).getDay(); // 0=Sun
+  const shifted  = (firstDay + 6) % 7; // Mon-first
+  const daysIn   = new Date(year, mon+1, 0).getDate();
+
+  for (let i = 0; i < shifted; i++) {
+    const el = document.createElement('div');
+    el.className = 'cal-day empty';
+    grid.appendChild(el);
+  }
+
+  for (let d = 1; d <= daysIn; d++) {
+    const el = document.createElement('div');
+    el.className = 'cal-day';
+    el.textContent = d;
+
+    const thisDate = new Date(year, mon, d);
+    const today    = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+    if (thisDate < today) {
+      el.classList.add('past');
+    } else {
+      if (thisDate.getTime() === today.getTime()) el.classList.add('today');
+      el.onclick = () => selectDay(el, year, mon+1, d);
+      if (selectedDay && selectedDay.y===year && selectedDay.m===mon+1 && selectedDay.d===d) {
+        el.classList.add('selected');
+      }
+    }
+    grid.appendChild(el);
+  }
+}
+
+function selectDay(el, y, m, d) {
+  document.querySelectorAll('.cal-day').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedDay = {y, m, d};
+  checkConfirm();
+}
+
+function renderTimeSlots() {
+  const slots = ['12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00','20:00','21:00'];
+  const cont = document.getElementById('timeSlots');
+  cont.innerHTML = '';
+  slots.forEach(t => {
+    const el = document.createElement('div');
+    el.className = 'time-slot';
+    el.textContent = t;
+    el.onclick = () => {
+      document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedTime = t;
+      checkConfirm();
+    };
+    cont.appendChild(el);
+  });
+}
+
+function checkConfirm() {
+  const btn = document.getElementById('btnConfirm');
+  if (selectedDay && selectedTime) btn.classList.add('ready');
+  else btn.classList.remove('ready');
+}
+
+function goToPage4() {
+  if (!selectedDay || !selectedTime) return;
+  showPage('page4');
+  startEnvelopeAnimation();
+}
+
+// ==============================
+//  PAGE 4 — ENVELOPE ANIMATION
+// ==============================
+function startEnvelopeAnimation() {
+  const flap    = document.getElementById('envFlap');
+  const invCard = document.getElementById('invCard');
+  const finalMsg = document.getElementById('finalMsg');
+
+  // fill invitation data
+  const dayStr = `${selectedDay.d} ${MONTHS_UK[selectedDay.m-1]} ${selectedDay.y}`;
+  document.getElementById('invData').innerHTML = `
+    <strong>Куди:</strong> ${selectedPlace}<br>
+    <strong>Коли:</strong> ${dayStr}<br>
+    <strong>О:</strong> ${selectedTime}<br><br>
+    💖 Чекаю тебе!
+  `;
+
+  // Step 1: open flap
+  setTimeout(() => { flap.classList.add('open'); }, 600);
+
+  // Step 2: card flies out
+  setTimeout(() => { invCard.classList.add('fly-out'); }, 1200);
+
+  // Step 3: confetti + message
+  setTimeout(() => {
+    spawnConfetti();
+    finalMsg.classList.add('show');
+    sendToTelegram(dayStr);
+  }, 2000);
+}
+
+function spawnConfetti() {
+  const burst = document.getElementById('confettiBurst');
+  const colors = ['#e8405a','#f7c5cd','#c9973f','#a8d8a8','#7eb8f7','#f7c94d'];
+  const cx = window.innerWidth/2;
+  const cy = window.innerHeight/3;
+
+  for (let i = 0; i < 60; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-p';
+    el.style.background = colors[Math.floor(Math.random()*colors.length)];
+    el.style.left = (cx + (Math.random()-0.5)*300) + 'px';
+    el.style.top  = (cy + (Math.random()-0.5)*200) + 'px';
+    el.style.animationDelay = (Math.random()*0.5) + 's';
+    el.style.width  = (6 + Math.random()*8) + 'px';
+    el.style.height = (6 + Math.random()*8) + 'px';
+    el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    const angle = Math.random()*360;
+    const dist  = 80 + Math.random()*160;
+    el.style.setProperty('--tx', Math.cos(angle*Math.PI/180)*dist + 'px');
+    el.style.setProperty('--ty', Math.sin(angle*Math.PI/180)*dist + 'px');
+    el.style.animation = `confettiFall ${0.8+Math.random()*0.8}s ease-out ${Math.random()*0.4}s forwards`;
+    burst.appendChild(el);
+  }
+  setTimeout(() => burst.innerHTML = '', 3000);
+}
+
+// ==============================
+//  TELEGRAM
+// ==============================
+async function sendToTelegram(dayStr) {
+  if (TG_BOT_TOKEN === 'YOUR_BOT_TOKEN_HERE' || TG_CHAT_ID === 'YOUR_CHAT_ID_HERE') {
+    console.warn('⚠️ Telegram не налаштований. Додай токен і chat_id у код.');
+    return;
+  }
+
+  const text = `💌 *Нове запрошення на побачення!*\n\n` +
+    `📍 *Куди:* ${selectedPlace}\n` +
+    `📅 *Коли:* ${dayStr}\n` +
+    `⏰ *Час:* ${selectedTime}\n\n` +
+    `💖 Вона погодилась! Готуйся ✨`;
+
+  try {
+    await fetch(`https://api.telegram.org/bot${TG_BOT_TOKEN}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        chat_id: TG_CHAT_ID,
+        text: text,
+        parse_mode: 'Markdown'
+      })
+    });
+  } catch(err) {
+    console.error('Telegram помилка:', err);
+  }
+}
+</script>
+</body>
+</html>

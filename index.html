@@ -25,21 +25,52 @@
     overflow-x: hidden;
   }
 
-  /* ===== FLOATING HEARTS ===== */
+  /* ===== FLOATING HEARTS BACKGROUND ===== */
   .hearts-bg {
     position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
   }
   .heart-float {
     position: absolute;
     font-size: 1.2rem;
-    opacity: 0.15;
-    animation: floatUp linear infinite;
+    opacity: 0;
+    animation: floatUp linear infinite, heartWiggle 3s ease-in-out infinite;
   }
   @keyframes floatUp {
-    0%   { transform: translateY(110vh) rotate(0deg); opacity: 0; }
-    10%  { opacity: 0.15; }
-    90%  { opacity: 0.15; }
-    100% { transform: translateY(-10vh) rotate(30deg); opacity: 0; }
+    0%   { transform: translateY(110vh) translateX(0) rotate(0deg) scale(0.8); opacity: 0; }
+    8%   { opacity: 0.22; }
+    50%  { transform: translateY(50vh) translateX(20px) rotate(15deg) scale(1); }
+    92%  { opacity: 0.18; }
+    100% { transform: translateY(-10vh) translateX(-15px) rotate(-20deg) scale(0.9); opacity: 0; }
+  }
+  @keyframes heartWiggle {
+    0%,100% { margin-left: 0; }
+    50% { margin-left: 12px; }
+  }
+
+  /* Heart burst particles (click / celebration) */
+  .heart-burst-particle {
+    position: fixed;
+    pointer-events: none;
+    z-index: 999;
+    font-size: 1.4rem;
+    animation: heartBurstAnim 1.1s ease-out forwards;
+  }
+  @keyframes heartBurstAnim {
+    0%   { opacity: 1; transform: translate(0,0) scale(0.5) rotate(0deg); }
+    100% { opacity: 0; transform: translate(var(--bx), var(--by)) scale(1.3) rotate(var(--br)); }
+  }
+
+  /* Cursor heart trail (page 1 only) */
+  .heart-trail {
+    position: fixed;
+    pointer-events: none;
+    z-index: 998;
+    font-size: 1rem;
+    animation: trailFade 1s ease-out forwards;
+  }
+  @keyframes trailFade {
+    0%   { opacity: 0.8; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-40px) scale(0.4); }
   }
 
   /* ===== PAGES ===== */
@@ -64,6 +95,11 @@
     font-size: 3rem;
     opacity: 0.18;
     pointer-events: none;
+    animation: petalSway 5s ease-in-out infinite;
+  }
+  @keyframes petalSway {
+    0%,100% { transform: rotate(0deg) translateY(0); }
+    50% { transform: rotate(8deg) translateY(-10px); }
   }
   .main-card {
     background: white;
@@ -82,7 +118,7 @@
     to   { opacity: 1; transform: translateY(0) scale(1); }
   }
   .emoji-big { font-size: 3.5rem; margin-bottom: 1rem; display: block; animation: pulse 2s ease-in-out infinite; }
-  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.1)} }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.15)} }
 
   h1 {
     font-family: 'Playfair Display', serif;
@@ -112,9 +148,10 @@
     transition: transform 0.2s, box-shadow 0.2s;
     margin-right: 1rem;
     margin-bottom: 0.5rem;
+    position: relative;
   }
   .btn-yes:hover {
-    transform: translateY(-2px) scale(1.04);
+    transform: translateY(-2px) scale(1.06);
     box-shadow: 0 10px 35px rgba(232,64,90,0.45);
   }
 
@@ -133,7 +170,7 @@
     margin-bottom: 0.5rem;
   }
 
-  /* ===== PAGE 2 — CHOICE ===== */
+  /* ===== PAGE 2 — CHOICE (8 options) ===== */
   #page2 {
     background: radial-gradient(ellipse at 40% 70%, #fff0f5 0%, var(--cream) 65%);
   }
@@ -153,20 +190,22 @@
   }
   .choices-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1rem;
-    max-width: 440px;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.9rem;
+    max-width: 620px;
     width: 100%;
   }
   .choice-card {
     background: white;
     border: 1.5px solid #f0d0d8;
-    border-radius: 20px;
-    padding: 1.8rem 1rem;
+    border-radius: 18px;
+    padding: 1.3rem 0.6rem;
     text-align: center;
     cursor: pointer;
     transition: all 0.25s cubic-bezier(.22,1,.36,1);
     box-shadow: 0 4px 16px rgba(232,64,90,0.07);
+    position: relative;
+    overflow: hidden;
   }
   .choice-card:hover {
     border-color: var(--rose);
@@ -179,8 +218,15 @@
     background: linear-gradient(135deg, #fff0f3, #fde8ee);
     box-shadow: 0 8px 28px rgba(232,64,90,0.22);
   }
-  .choice-icon { font-size: 2.4rem; margin-bottom: 0.6rem; display: block; }
-  .choice-label { font-family: 'Playfair Display', serif; font-size: 1rem; color: var(--dark); }
+  .choice-card.selected::after {
+    content: '💗';
+    position: absolute;
+    top: 4px; right: 8px;
+    font-size: 0.9rem;
+    animation: pulse 1s ease-in-out infinite;
+  }
+  .choice-icon { font-size: 2rem; margin-bottom: 0.5rem; display: block; }
+  .choice-label { font-family: 'Playfair Display', serif; font-size: 0.85rem; color: var(--dark); }
 
   .btn-next {
     margin-top: 2rem;
@@ -311,6 +357,11 @@
     transform: translateX(-50%);
     width: 280px;
     height: 180px;
+    animation: envelopeFloat 3s ease-in-out infinite;
+  }
+  @keyframes envelopeFloat {
+    0%,100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(-8px); }
   }
   .env-body {
     position: absolute;
@@ -349,6 +400,15 @@
     background: linear-gradient(90deg, transparent, #f0c0cc, transparent);
     border-radius: 2px;
   }
+  .env-heart-seal {
+    position: absolute;
+    top: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 1.4rem;
+    z-index: 11;
+    animation: pulse 1.4s ease-in-out infinite;
+  }
 
   .invitation-card {
     position: absolute;
@@ -382,14 +442,8 @@
   }
   .confetti-p {
     position: absolute;
-    width: 8px; height: 8px;
-    border-radius: 2px;
+    font-size: 1.3rem;
     opacity: 0;
-    animation: confettiFall 1.4s ease-out forwards;
-  }
-  @keyframes confettiFall {
-    0% { opacity: 1; transform: translateY(0) rotate(0deg); }
-    100% { opacity: 0; transform: translateY(200px) rotate(720deg); }
   }
 
   .final-msg {
@@ -403,6 +457,7 @@
     font-size: 2rem;
     color: var(--dark);
     margin-bottom: 0.5rem;
+    animation: pulse 2s ease-in-out infinite;
   }
   .final-msg p { color: #a07080; font-size: 0.95rem; font-style: italic; }
 
@@ -429,10 +484,10 @@
     100% { opacity: 0; transform: scale(0.6) rotate(360deg) translateY(-30px); }
   }
 
-  @media (max-width: 500px) {
+  @media (max-width: 560px) {
     .main-card { padding: 2.5rem 1.5rem; }
     h1 { font-size: 1.5rem; }
-    .choices-grid { grid-template-columns: 1fr 1fr; }
+    .choices-grid { grid-template-columns: 1fr 1fr; max-width: 340px; }
     .cal-card { padding: 1.8rem 1rem; }
     .envelope-scene { width: 280px; }
     .envelope { width: 240px; }
@@ -448,17 +503,17 @@
 <!-- ========== PAGE 1 ========== -->
 <div class="page active" id="page1">
   <span class="petal-decor" style="top:8%;left:5%">🌸</span>
-  <span class="petal-decor" style="top:15%;right:8%">🌹</span>
-  <span class="petal-decor" style="bottom:12%;left:10%">🌷</span>
-  <span class="petal-decor" style="bottom:8%;right:6%">🌸</span>
+  <span class="petal-decor" style="top:15%;right:8%;animation-delay:1s">🌹</span>
+  <span class="petal-decor" style="bottom:12%;left:10%;animation-delay:2s">🌷</span>
+  <span class="petal-decor" style="bottom:8%;right:6%;animation-delay:0.5s">🌸</span>
 
-  <div class="main-card">
+  <div class="main-card" id="mainCard">
     <span class="emoji-big">💌</span>
     <h1>Підеш зі мною<br><em>на побачення?</em></h1>
     <p class="subtitle">Я дуже хочу провести час разом з тобою ✨</p>
 
     <div>
-      <button class="btn-yes" onclick="goToPage2()">💖 Так!</button>
+      <button class="btn-yes" id="btnYes" onclick="goToPage2(event)">💖 Так!</button>
       <button class="btn-no" id="btnNo" onmouseover="runAway(event, this)" ontouchstart="runAway(event, this)">Ні...</button>
     </div>
   </div>
@@ -470,24 +525,44 @@
   <p class="choice-sub">Куди підемо?</p>
 
   <div class="choices-grid">
-    <div class="choice-card" onclick="selectChoice(this, 'Пікнік у полі 🌾')">
-      <span class="choice-icon">🌾</span>
-      <div class="choice-label">Пікнік у полі</div>
+    <div class="choice-card" onclick="selectChoice(this, 'Кіно й попкорн 🎬')">
+      <span class="choice-icon">🎬</span>
+      <div class="choice-label">Кіно й попкорн</div>
     </div>
 
-    <div class="choice-card" onclick="selectChoice(this, 'Посидіти біля річки 🌊')">
-      <span class="choice-icon">🌊</span>
-      <div class="choice-label">Біля річки</div>
+    <div class="choice-card" onclick="selectChoice(this, 'Футбольний матч разом ⚽')">
+      <span class="choice-icon">⚽</span>
+      <div class="choice-label">Футбольний матч</div>
     </div>
 
-    <div class="choice-card" onclick="selectChoice(this, 'Прогулянка вечірнім містом 🌆')">
-      <span class="choice-icon">🌆</span>
-      <div class="choice-label">Вечірнє місто</div>
+    <div class="choice-card" onclick="selectChoice(this, 'Морозиво і розмови 🍦')">
+      <span class="choice-icon">🍦</span>
+      <div class="choice-label">Морозиво разом</div>
     </div>
 
-    <div class="choice-card" onclick="selectChoice(this, 'Поїздка на каву ☕')">
-      <span class="choice-icon">☕</span>
-      <div class="choice-label">Кава разом</div>
+    <div class="choice-card" onclick="selectChoice(this, 'Суші-вечеря 🍣')">
+      <span class="choice-icon">🍣</span>
+      <div class="choice-label">Суші-вечеря</div>
+    </div>
+
+    <div class="choice-card" onclick="selectChoice(this, 'Бургери 🍔')">
+      <span class="choice-icon">🍔</span>
+      <div class="choice-label">Бургери</div>
+    </div>
+
+    <div class="choice-card" onclick="selectChoice(this, 'Вечір під зірками у планетарії 🌌')">
+      <span class="choice-icon">🌌</span>
+      <div class="choice-label">Вечір під зірками</div>
+    </div>
+
+    <div class="choice-card" onclick="selectChoice(this, 'Більярд 🎱')">
+      <span class="choice-icon">🎱</span>
+      <div class="choice-label">Більярд</div>
+    </div>
+
+    <div class="choice-card" onclick="selectChoice(this, 'Настільний теніс 🏓')">
+      <span class="choice-icon">🏓</span>
+      <div class="choice-label">Настільний теніс</div>
     </div>
   </div>
 
@@ -528,6 +603,7 @@
         </div>
       </div>
       <div class="env-flap" id="envFlap"></div>
+      <div class="env-heart-seal">💖</div>
     </div>
 
     <div class="invitation-card" id="invCard">
@@ -560,22 +636,60 @@ let selectedTime  = '';
 let currentDate   = new Date();
 
 // ==============================
-//  HEARTS BACKGROUND
+//  HEARTS BACKGROUND (richer variety + wiggle)
 // ==============================
-(function spawnHearts() {
+const HEART_EMOJIS = ['❤️','💕','💗','💖','💓','💞','🌸','✨'];
+
+function spawnHearts() {
   const bg = document.getElementById('heartsBg');
-  const emojis = ['❤️','💕','💗','💖','🌸','✨'];
-  for (let i = 0; i < 18; i++) {
+  bg.innerHTML = '';
+  for (let i = 0; i < 26; i++) {
     const el = document.createElement('div');
     el.className = 'heart-float';
-    el.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    el.textContent = HEART_EMOJIS[Math.floor(Math.random()*HEART_EMOJIS.length)];
     el.style.left = Math.random()*100 + 'vw';
-    el.style.fontSize = (0.8 + Math.random()*1.4) + 'rem';
-    el.style.animationDuration = (8 + Math.random()*12) + 's';
-    el.style.animationDelay    = (-Math.random()*15) + 's';
+    el.style.fontSize = (0.8 + Math.random()*1.6) + 'rem';
+    el.style.animationDuration = (7 + Math.random()*13) + 's, ' + (2+Math.random()*2) + 's';
+    el.style.animationDelay    = (-Math.random()*15) + 's, ' + (-Math.random()*3) + 's';
     bg.appendChild(el);
   }
-})();
+}
+spawnHearts();
+
+// Cursor heart trail on page 1
+let lastTrail = 0;
+document.addEventListener('mousemove', (e) => {
+  if (!document.getElementById('page1').classList.contains('active')) return;
+  const now = Date.now();
+  if (now - lastTrail < 120) return;
+  lastTrail = now;
+  const t = document.createElement('div');
+  t.className = 'heart-trail';
+  t.textContent = HEART_EMOJIS[Math.floor(Math.random()*4)];
+  t.style.left = e.clientX + 'px';
+  t.style.top  = e.clientY + 'px';
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 1000);
+});
+
+// Heart burst effect (used on Yes click + final celebration)
+function heartBurst(x, y, count) {
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement('div');
+    el.className = 'heart-burst-particle';
+    el.textContent = HEART_EMOJIS[Math.floor(Math.random()*HEART_EMOJIS.length)];
+    el.style.left = x + 'px';
+    el.style.top  = y + 'px';
+    const angle = Math.random()*360;
+    const dist  = 60 + Math.random()*160;
+    el.style.setProperty('--bx', Math.cos(angle*Math.PI/180)*dist + 'px');
+    el.style.setProperty('--by', Math.sin(angle*Math.PI/180)*dist - 40 + 'px');
+    el.style.setProperty('--br', (Math.random()*360-180) + 'deg');
+    el.style.animationDelay = (Math.random()*0.2) + 's';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 1400);
+  }
+}
 
 // ==============================
 //  PAGE NAV
@@ -599,7 +713,6 @@ function runAway(e, btn) {
 
   let nx, ny;
   const rect = btn.getBoundingClientRect();
-  // try a random position, retry up to 5 times to avoid edge
   for (let i = 0; i < 5; i++) {
     nx = margin + Math.random() * (vw - bw - margin*2);
     ny = margin + Math.random() * (vh - bh - margin*2);
@@ -614,7 +727,6 @@ function runAway(e, btn) {
   btn.style.zIndex = 999;
   btn.style.transition = 'left 0.25s cubic-bezier(.22,1,.36,1), top 0.25s cubic-bezier(.22,1,.36,1)';
 
-  // Add sparkle at old pos
   addSparkle(rect.left + bw/2, rect.top + bh/2);
 }
 
@@ -629,13 +741,16 @@ function addSparkle(x, y) {
   setTimeout(() => s.remove(), 1600);
 }
 
-function goToPage2() {
-  // reset no button
+function goToPage2(e) {
+  const rect = e.target.getBoundingClientRect();
+  heartBurst(rect.left + rect.width/2, rect.top + rect.height/2, 18);
+
   const btn = document.getElementById('btnNo');
   btn.style.position = '';
   btn.style.left = '';
   btn.style.top  = '';
-  showPage('page2');
+
+  setTimeout(() => showPage('page2'), 250);
 }
 
 // ==============================
@@ -646,6 +761,9 @@ function selectChoice(el, place) {
   el.classList.add('selected');
   selectedPlace = place;
   document.getElementById('btnNext').classList.add('ready');
+
+  const rect = el.getBoundingClientRect();
+  heartBurst(rect.left + rect.width/2, rect.top + rect.height/2, 8);
 }
 
 function goToPage3() {
@@ -684,8 +802,8 @@ function renderCalendar() {
     grid.appendChild(el);
   });
 
-  const firstDay = new Date(year, mon, 1).getDay(); // 0=Sun
-  const shifted  = (firstDay + 6) % 7; // Mon-first
+  const firstDay = new Date(year, mon, 1).getDay();
+  const shifted  = (firstDay + 6) % 7;
   const daysIn   = new Date(year, mon+1, 0).getDate();
 
   for (let i = 0; i < shifted; i++) {
@@ -760,7 +878,6 @@ function startEnvelopeAnimation() {
   const invCard = document.getElementById('invCard');
   const finalMsg = document.getElementById('finalMsg');
 
-  // fill invitation data
   const dayStr = `${selectedDay.d} ${MONTHS_UK[selectedDay.m-1]} ${selectedDay.y}`;
   document.getElementById('invData').innerHTML = `
     <strong>Куди:</strong> ${selectedPlace}<br>
@@ -769,13 +886,9 @@ function startEnvelopeAnimation() {
     💖 Чекаю тебе!
   `;
 
-  // Step 1: open flap
   setTimeout(() => { flap.classList.add('open'); }, 600);
-
-  // Step 2: card flies out
   setTimeout(() => { invCard.classList.add('fly-out'); }, 1200);
 
-  // Step 3: confetti + message
   setTimeout(() => {
     spawnConfetti();
     finalMsg.classList.add('show');
@@ -785,25 +898,22 @@ function startEnvelopeAnimation() {
 
 function spawnConfetti() {
   const burst = document.getElementById('confettiBurst');
-  const colors = ['#e8405a','#f7c5cd','#c9973f','#a8d8a8','#7eb8f7','#f7c94d'];
   const cx = window.innerWidth/2;
   const cy = window.innerHeight/3;
 
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 50; i++) {
     const el = document.createElement('div');
     el.className = 'confetti-p';
-    el.style.background = colors[Math.floor(Math.random()*colors.length)];
-    el.style.left = (cx + (Math.random()-0.5)*300) + 'px';
-    el.style.top  = (cy + (Math.random()-0.5)*200) + 'px';
-    el.style.animationDelay = (Math.random()*0.5) + 's';
-    el.style.width  = (6 + Math.random()*8) + 'px';
-    el.style.height = (6 + Math.random()*8) + 'px';
-    el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    el.textContent = HEART_EMOJIS[Math.floor(Math.random()*HEART_EMOJIS.length)];
+    el.style.left = (cx + (Math.random()-0.5)*60) + 'px';
+    el.style.top  = (cy + (Math.random()-0.5)*60) + 'px';
+    el.style.fontSize = (0.8 + Math.random()*1.2) + 'rem';
     const angle = Math.random()*360;
-    const dist  = 80 + Math.random()*160;
-    el.style.setProperty('--tx', Math.cos(angle*Math.PI/180)*dist + 'px');
-    el.style.setProperty('--ty', Math.sin(angle*Math.PI/180)*dist + 'px');
-    el.style.animation = `confettiFall ${0.8+Math.random()*0.8}s ease-out ${Math.random()*0.4}s forwards`;
+    const dist  = 100 + Math.random()*220;
+    el.style.setProperty('--bx', Math.cos(angle*Math.PI/180)*dist + 'px');
+    el.style.setProperty('--by', Math.sin(angle*Math.PI/180)*dist + 100 + 'px');
+    el.style.setProperty('--br', (Math.random()*720-360) + 'deg');
+    el.style.animation = `heartBurstAnim ${1+Math.random()*0.8}s ease-out ${Math.random()*0.4}s forwards`;
     burst.appendChild(el);
   }
   setTimeout(() => burst.innerHTML = '', 3000);
